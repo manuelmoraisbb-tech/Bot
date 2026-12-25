@@ -1,13 +1,24 @@
 name: Testar bot
 on: workflow_dispatch
+concurrency: bot
 jobs:
   teste:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - run: unzip -oq bot.zip
+      - uses: actions/cache/restore@v4
+        with:
+          path: sessao
+          key: sessao-v1-${{ github.run_id }}
+          restore-keys: sessao-v1-
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install
-      - run: timeout 20m node bot.js || [ $? -eq 124 ]
+      - run: timeout 350m node bot.js || [ $? -eq 124 ]
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: sessao
+          key: sessao-v1-${{ github.run_id }}
