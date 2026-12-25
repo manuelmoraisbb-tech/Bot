@@ -1,0 +1,13 @@
+name: Testar bot
+on: workflow_dispatch
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -oq bot.zip
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: timeout 20m node bot.js || [ $? -eq 124 ]
